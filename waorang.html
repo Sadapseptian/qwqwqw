@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Chat - Clone</title>
+  <style>
+    :root{
+      --bg:#ffffff;
+      --muted:#f4f6f8;
+      --accent:#00a884;
+      --text:#0b1620;
+      --sub:#6b7280;
+      --pill:#eef5ef;
+      --green:#17a34a;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background:linear-gradient(180deg,#fafafa 0%, #ffffff 100%);
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    /* Container */
+    .app{
+      max-width:420px; margin:20px auto; background:var(--bg); border-radius:20px; overflow:hidden; box-shadow:0 8px 32px rgba(2,6,23,0.06);
+      border:1px solid rgba(11,22,32,0.03);
+    }
+
+    /* Top bar */
+    .top{
+      padding:18px 18px 12px; position:relative;
+    }
+    .top-head{display:flex;align-items:center;gap:12px}
+    .dots{width:34px;height:34px;border-radius:50%;background:transparent;border:0;display:flex;align-items:center;justify-content:center}
+    .title{font-size:34px;font-weight:800;line-height:1;margin:0}
+    .icons{margin-left:auto;display:flex;gap:10px}
+    .icon-btn{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+
+    /* Search */
+    .search{margin-top:14px;padding:10px;border-radius:12px;background:#f3f4f6;border:1px solid #f0f0f0}
+    .search input{width:100%;border:0;background:transparent;outline:none;padding:6px 4px;font-size:15px;color:var(--sub)}
+
+    /* Tabs */
+    .tabs{display:flex;gap:10px;padding:14px 12px}
+    .tab{padding:8px 14px;border-radius:999px;background:transparent;border:1px solid rgba(11,22,32,0.04);font-size:14px}
+    .tab.active{background:#e6fbf2;border-color:transparent;color:var(--green);box-shadow:inset 0 0 0 2px rgba(23,163,74,0.06)}
+
+    /* Chat list */
+    .list{padding:6px 0;max-height:64vh;overflow:auto}
+    .section{padding:6px 18px;color:var(--sub);font-size:13px}
+    .item{display:flex;align-items:center;padding:14px 18px;border-top:1px solid rgba(11,22,32,0.03);gap:12px}
+    .avatar{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff}
+    .avatar.green{background:#dff7e9;color:#23633a}
+    .avatar.blue{background:#eaf2ff;color:#1f4bb8}
+    .avatar.pink{background:#ffeaf0;color:#a31e54}
+    .meta{flex:1}
+    .meta h4{margin:0;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+    .meta h4 span{font-weight:800}
+    .meta p{margin:6px 0 0;font-size:13px;color:var(--sub)}
+    .badge{min-width:22px;height:22px;border-radius:50%;background:#0bbd64;color:white;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+    .time{color:var(--sub);font-size:13px}
+
+    /* bottom nav */
+    .bottom-nav{display:flex;justify-content:space-around;align-items:center;padding:12px 10px;border-top:1px solid rgba(11,22,32,0.03);gap:6px}
+    .nav-item{display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--sub)}
+    .nav-item .bubble{position:relative}
+    .nav-item .badge-small{position:absolute;right:-6px;top:-8px;background:var(--green);color:#fff;border-radius:50%;padding:2px 6px;font-size:11px}
+
+    /* floating circle inside phone outline (bottom-right) */
+    .floating-wrap{position:absolute;right:18px;bottom:74px}
+    .phone-outline{width:72px;height:84px;border-radius:14px;border:2px solid rgba(11,22,32,0.06);display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,255,255,0.9))}
+    .loader{width:42px;height:42px;border-radius:50%;display:grid;place-items:center}
+    .ring{width:30px;height:30px;border-radius:50%;border:4px solid rgba(0,0,0,0.06);border-top-color:#5b9cff;animation:spin 1.2s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* small responsive */
+    @media (max-width:420px){.app{margin:6px;border-radius:12px}}
+  </style>
+</head>
+<body>
+  <div class="app" role="application">
+
+    <div class="top">
+      <div class="top-head">
+        <button class="dots" aria-label="menu">•••</button>
+        <h1 class="title">Chat</h1>
+        <div class="icons">
+          <div class="icon-btn" title="profile">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 12c2.761 0 5-2.239 5-5s-2.239-5-5-5-5 2.239-5 5 2.239 5 5 5zM3 21c0-3.866 3.582-7 9-7s9 3.134 9 7" stroke="#111827" stroke-opacity="0.6" stroke-width="1.2"/></svg>
+          </div>
+          <div class="icon-btn" title="camera">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="#111827" stroke-opacity="0.6" stroke-width="1.2"/><circle cx="12" cy="12" r="3" stroke="#111827" stroke-opacity="0.6" stroke-width="1.2"/></svg>
+          </div>
+          <div class="icon-btn" title="add">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="search" role="search">
+        <input aria-label="Cari" placeholder="Tanya Meta AI atau Cari" />
+      </div>
+
+      <div class="tabs">
+        <button class="tab active">Semua</button>
+        <button class="tab">Belum dibaca 57</button>
+        <button class="tab">Favorit</button>
+        <button class="tab">Grup 6</button>
+        <button class="tab">+</button>
+      </div>
+    </div>
+
+    <div class="list" role="list">
+
+      <!-- DI SINI SUDAH DIUBAH JADI BIRU -->
+      <div class="section" style="color: blue; font-weight:600;">Klik di sini untuk melihat semua halaman chet</div>
+
+      <!-- item 1 -->
+      <div class="item">
+        <div class="avatar blue">R</div>
+        <div class="meta">
+          <h4><span>08*********</span> <span class="time">17.40</span></h4>
+          <p> Stiker</p>
+        </div>
+        
+      </div>
+
+      <!-- item 2 -->
+      <div class="item">
+        <div class="avatar" style="background:#f3e9e1;color:#9a6d3f">M</div>
+        <div class="meta">
+          <h4><span>08*********</span> <span class="time">15.48</span></h4>
+          <p>kosong</p>
+        </div>
+      </div>
+
+      <!-- item 3 -->
+      <div class="item">
+        <div class="avatar blue">P</div>
+        <div class="meta">
+          <h4><span>08*********</span> <span class="time">11.48</span></h4>
+          <p>masuk</p>
+        </div>
+      </div>
+
+      <!-- item 4 -->
+      <div class="item">
+        <div class="avatar" style="background:#e6f4ff;color:#2b5d9a">Z</div>
+        <div class="meta">
+          <h4><span>08*********</span> <span class="time">09.50</span></h4>
+          <p>pulang</p>
+        </div>
+        
+      </div>
+
+      <!-- item 5 -->
+      <div class="item">
+        <div class="avatar pink">F</div>
+        <div class="meta">
+          <h4><span>08*********</span> <span class="time">06.08</span></h4>
+          <p>apa</p>
+        </div>
+        
+      </div>
+
+      <!-- item 6 -->
+      <div class="item">
+        <div class="avatar" style="background:#fff2d9;color:#9a6d3f;border:1px solid rgba(0,0,0,0.04)">Y</div>
+        <div class="meta">
+          <h4><span>08*********</span> <span class="time"> </span></h4>
+          <p>P</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="floating-wrap">
+      <div class="phone-outline">
+        <div class="loader">
+          <div class="ring" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <div class="nav-item"><div class="bubble"> 
+        <svg width="24" height="24" fill="none"><path d="M2 12a10 10 0 1 0 18.4-6.2L22 4l-3.2.6A10 10 0 0 0 2 12z" stroke="currentColor" stroke-width="1.2"/></svg>
+        
+      </div>
+      <div>Chat</div></div>
+
+      <div class="nav-item"><svg width="24" height="24" fill="none"><path d="M12 2v20M2 12h20" stroke="currentColor" stroke-width="1.2"/></svg><div>Pembaruan</div></div>
+
+      <div class="nav-item"><svg width="24" height="24" fill="none"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 8v-1a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v1" stroke="currentColor" stroke-width="1.2"/></svg><div>Komunitas</div></div>
+
+      <div class="nav-item"><svg width="24" height="24" fill="none"><path d="M22 16.92V21a1 1 0 0 1-1.11 1 19 19 0 0 1-8.63-3.07 19 19 0 0 1-6-6A19 19 0 0 1 2 3.11 1 1 0 0 1 3 2h4.09a1 1 0 0 1 1 .75l.72 3.02a1 1 0 0 1-.27.95L7.6 9.6a12 12 0 0 0 6 6l1.88-1.94a1 1 0 0 1 .95-.27l3.02.72a1 1 0 0 1 .75 1V21z" stroke="currentColor" stroke-width="1.2"/></svg><div>Panggilan</div></div>
+
+      <div class="nav-item"><div class="bubble"><svg width="24" height="24" fill="none"><path d="M12 2v20M2 12h20" stroke="currentColor" stroke-width="1.2"/></svg></div><div>Pengaturan</div></div>
+    </div>
+  </div>
+
+  <script>
+    document.querySelectorAll('.tab').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+        btn.classList.add('active');
+      })
+    });
+
+    document.querySelectorAll('.item').forEach(i=>{
+      i.addEventListener('click',()=>{
+        i.style.background = 'linear-gradient(90deg, rgba(0,168,132,0.03), transparent)';
+        setTimeout(()=>i.style.background='transparent',400);
+      })
+    });
+  </script>
+</body>
+</html>
